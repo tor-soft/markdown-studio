@@ -8,12 +8,12 @@
     <!-- Marked.js Markdown Parser -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 
-    <!-- MathJax 3 LaTeX Engine -->
+    <!-- MathJax 3 LaTeX Engine (Configured for $ and $$ delimiters) -->
     <script>
     window.MathJax = {
       tex: {
-        inlineMath: [['\\(', '\\)']],
-        displayMath: [['\\[', '\\]']],
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
         processEscapes: true,
         processEnvironments: true
       },
@@ -258,7 +258,7 @@
 </head>
 <body>
 
-    <!-- Little Floating Hamburger Menu (Appears when header is hidden) -->
+    <!-- Little Floating Hamburger Menu -->
     <button id="hamburgerBtn" class="hamburger-btn" onclick="toggleHeader(true)" title="Show Header Bar">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <line x1="2" y1="4" x2="14" y2="4"/>
@@ -457,12 +457,7 @@ This hosted editor updates in real-time right inside your browser!
 ### Currency & Math Support
 - Revenue reached $14 million with a $2.50 profit margin.
 - Einstein's equation: $E = mc^2$
-- Quadratic formula:
-\\[x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}\\]
-
-* Item 1
-* Item 2
-* Item 3
+- Carbon footprint: $CO_2$ and $tCO_2e$
 `;
         }
 
@@ -552,8 +547,8 @@ This hosted editor updates in real-time right inside your browser!
     <script>
     window.MathJax = {
       tex: {
-        inlineMath: [['\\\\(', '\\\\)']],
-        displayMath: [['\\\\[', '\\\\]']],
+        inlineMath: [['$', '$'], ['\\\\(', '\\\\)']],
+        displayMath: [['$$', '$$'], ['\\\\[', \\\\]']],
         processEscapes: true,
         processEnvironments: true
       },
