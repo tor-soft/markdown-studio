@@ -27,7 +27,7 @@
     <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
     <style>
-        /* Document Styles from python script */
+        /* Document Styles */
         :root {
             --bg-color: #ffffff;
             --text-color: #334155;
@@ -133,6 +133,7 @@
             justify-content: space-between;
             padding: 0 18px;
             color: #f8fafc;
+            transition: all 0.2s ease;
         }
 
         .navbar .title {
@@ -179,6 +180,7 @@
             height: calc(100vh - 50px);
             width: 100vw;
             background-color: #ffffff;
+            transition: height 0.2s ease;
         }
 
         .editor-panel {
@@ -216,17 +218,63 @@
             letter-spacing: -0.01em;
         }
 
+        /* Reader Mode Overrides */
         .reader-mode .editor-panel { display: none !important; }
         .reader-mode .render-panel { width: 100% !important; padding: 60px 20px !important; }
+
+        /* Hidden Header Mode Overrides */
+        body.navbar-hidden .navbar { display: none !important; }
+        body.navbar-hidden .app-container { height: 100vh !important; }
+        body.navbar-hidden .hamburger-btn { display: flex !important; }
+
+        /* Little Floating Hamburger Button */
+        .hamburger-btn {
+            display: none;
+            position: fixed;
+            top: 10px;
+            right: 14px;
+            z-index: 1000;
+            background: rgba(15, 23, 42, 0.85);
+            color: #94a3b8;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 6px;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+            transition: all 0.15s ease-in-out;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .hamburger-btn:hover {
+            background: rgba(15, 23, 42, 1);
+            color: #ffffff;
+            border-color: #3b82f6;
+            transform: scale(1.05);
+        }
     </style>
 </head>
 <body>
+
+    <!-- Little Floating Hamburger Menu (Appears when header is hidden) -->
+    <button id="hamburgerBtn" class="hamburger-btn" onclick="toggleHeader(true)" title="Show Header Bar">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="2" y1="4" x2="14" y2="4"/>
+            <line x1="2" y1="8" x2="14" y2="8"/>
+            <line x1="2" y1="12" x2="14" y2="12"/>
+        </svg>
+    </button>
 
     <div class="navbar">
         <div class="title">
             <span>⚡ Markdown Live Studio</span>
         </div>
         <div class="menu">
+            <button class="btn" onclick="toggleHeader(false)" title="Hide top menu bar">
+                🙈 Hide Header
+            </button>
             <button class="btn" id="readerBtn" onclick="toggleReaderMode()">
                 👁️ Reader View
             </button>
@@ -249,21 +297,15 @@
     </div>
 
     <script>
-        // Set marked.js options to mimic 'nl2br' and standard GFM
         marked.setOptions({
             gfm: true,
             breaks: true
         });
 
-        // Exact JS translation of preprocess_markdown_spacing
         function preprocessMarkdownSpacing(mdText) {
-            // 1. Lines ENTIRELY bold -> pseudo headings
             mdText = mdText.replace(/^\*\*([^*]+)\*\*\s*$/gm, '<p class="pseudo-heading"><strong>$1</strong></p>');
-
-            // 2. Bold line breaking
             mdText = mdText.replace(/^(\*\*.*?\*\*)\s*\n(?!\s*\n)/gm, '$1\n\n');
 
-            // 3. Ensure list spacing
             const lines = mdText.split('\n');
             const processed = [];
             const listPattern = /^(\* |- |\d+\.\s)/;
@@ -286,7 +328,6 @@
             return processed.join('\n');
         }
 
-        // Exact JS translation of fix_dollar_signs
         function fixDollarSigns(mdText) {
             const codeStore = [];
 
@@ -404,7 +445,6 @@
         let isTypesetting = false;
         let pendingTypeset = false;
 
-        // Restore saved draft or load initial sample
         const savedMd = localStorage.getItem('md_ghpages_draft');
         if (savedMd !== null) {
             editor.value = savedMd;
@@ -426,7 +466,6 @@ This hosted editor updates in real-time right inside your browser!
 `;
         }
 
-        // Handle Tab key inside editor
         editor.addEventListener('keydown', function(e) {
             if (e.key === 'Tab') {
                 e.preventDefault();
@@ -438,27 +477,23 @@ This hosted editor updates in real-time right inside your browser!
             }
         });
 
-        // Trigger real-time render on typing
         editor.addEventListener('input', () => {
             localStorage.setItem('md_ghpages_draft', editor.value);
             clearTimeout(debounceTimer);
             debounceTimer = setTimeout(renderMarkdown, 200);
         });
 
-        // Core Render Function
         function renderMarkdown() {
             let text = editor.value;
             text = preprocessMarkdownSpacing(text);
             text = fixDollarSigns(text);
 
-            // Convert to HTML
             const html = marked.parse(text);
             preview.innerHTML = html;
 
             typesetMath();
         }
 
-        // Re-typeset MathJax equations
         async function typesetMath() {
             if (isTypesetting) {
                 pendingTypeset = true;
@@ -490,6 +525,15 @@ This hosted editor updates in real-time right inside your browser!
                 readerBtn.classList.add('btn-primary');
             } else {
                 readerBtn.classList.remove('btn-primary');
+            }
+        }
+
+        // Toggle Header Visibility
+        function toggleHeader(show) {
+            if (show) {
+                document.body.classList.remove('navbar-hidden');
+            } else {
+                document.body.classList.add('navbar-hidden');
             }
         }
 
