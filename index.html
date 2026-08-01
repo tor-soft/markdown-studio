@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="white">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,110 +8,219 @@
     <!-- Marked.js Markdown Parser -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 
-    <!-- MathJax 3 LaTeX Engine (Configured for $ and $$ delimiters) -->
+    <!-- MathJax 3 LaTeX Engine -->
     <script>
     window.MathJax = {
       tex: {
-        inlineMath: [['$', '$'], ['\\(', '\\)']],
-        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']],
         processEscapes: true,
         processEnvironments: true
       },
       options: {
         ignoreHtmlClass: 'tex2jax_ignore',
-        processHtmlClass: 'arithmatex',
-        renderActions: { addMenu: [] }
+        processHtmlClass: 'arithmatex'
+      },
+      startup: {
+        pageReady: () => {
+          return MathJax.startup.defaultPageReady().then(() => {
+            if (typeof renderMarkdown === 'function') {
+              renderMarkdown();
+            }
+          });
+        }
       }
     };
     </script>
     <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
     <style>
-        /* Document Styles */
-        :root {
+        /* CSS Variables - Color Themes */
+        :root, [data-theme="white"] {
             --bg-color: #ffffff;
+            --editor-bg: #f8fafc;
+            --editor-text: #0f172a;
+            --render-bg: #ffffff;
             --text-color: #334155;
             --heading-color: #0f172a;
             --border-color: #e2e8f0;
             --link-color: #2563eb;
             --accent-color: #3b82f6;  
             --code-bg: #f8fafc;
+            --code-text: #0f172a;
+            --inline-code-text: #db2777;
+            --blockquote-bg: #f8fafc;
+            --blockquote-text: #1e293b;
+            --table-th-bg: #f8fafc;
+            --btn-bg: #ffffff;
+            --btn-text: #0f172a;
+            --btn-border: #0f172a;
+            --btn-hover-bg: #f1f5f9;
         }
 
+        [data-theme="sepia"] {
+            --bg-color: #fbf0d9;
+            --editor-bg: #f3e6c8;
+            --editor-text: #2b1d0c;
+            --render-bg: #fbf0d9;
+            --text-color: #433422;
+            --heading-color: #2b1d0c;
+            --border-color: #e0d3b8;
+            --link-color: #b45309;
+            --accent-color: #d97706;  
+            --code-bg: #f0e4c8;
+            --code-text: #2b1d0c;
+            --inline-code-text: #9f1239;
+            --blockquote-bg: #f3e6c8;
+            --blockquote-text: #3d2b1f;
+            --table-th-bg: #f0e4c8;
+            --btn-bg: #fbf0d9;
+            --btn-text: #2b1d0c;
+            --btn-border: #2b1d0c;
+            --btn-hover-bg: #f0e4c8;
+        }
+
+        [data-theme="light-grey"] {
+            --bg-color: #3a3b3c;
+            --editor-bg: #2f3031;
+            --editor-text: #f5f6f7;
+            --render-bg: #3a3b3c;
+            --text-color: #e4e6eb;
+            --heading-color: #ffffff;
+            --border-color: #4e4f50;
+            --link-color: #60a5fa;
+            --accent-color: #3b82f6;  
+            --code-bg: #242526;
+            --code-text: #f5f6f7;
+            --inline-code-text: #f472b6;
+            --blockquote-bg: #242526;
+            --blockquote-text: #e4e6eb;
+            --table-th-bg: #242526;
+            --btn-bg: #242526;
+            --btn-text: #f5f6f7;
+            --btn-border: #4e4f50;
+            --btn-hover-bg: #3a3b3c;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --editor-bg: #18181b;
+            --editor-text: #f8fafc;
+            --render-bg: #121212;
+            --text-color: #cbd5e1;
+            --heading-color: #f8fafc;
+            --border-color: #27272a;
+            --link-color: #60a5fa;
+            --accent-color: #3b82f6;  
+            --code-bg: #1e1e24;
+            --code-text: #f8fafc;
+            --inline-code-text: #f472b6;
+            --blockquote-bg: #1e1e24;
+            --blockquote-text: #e2e8f0;
+            --table-th-bg: #1e1e24;
+            --btn-bg: #1e1e24;
+            --btn-text: #f8fafc;
+            --btn-border: #52525b;
+            --btn-hover-bg: #27272a;
+        }
+
+        /* Document Styles */
         .container {
             max-width: 820px;
             margin: 0 auto;
         }
 
-        p { margin-top: 0; margin-bottom: 1.5em; }
+        p { margin-top: 0; margin-bottom: 1.25em; }
         strong, b { font-weight: 700; color: var(--heading-color); }
-
-        .pseudo-heading {
-            margin-top: 2.5em;
-            margin-bottom: 0.75em;
-            font-size: 1.3rem;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 0.4em;
-        }
 
         h1, h2, h3, h4, h5 {
             color: var(--heading-color);
             font-weight: 700;
-            margin-top: 2em;
+            margin-top: 1.75em;
             margin-bottom: 0.75em;
             line-height: 1.3;
         }
         h1 { font-size: 2.2em; border-bottom: 2px solid var(--heading-color); padding-bottom: 10px; }
         h2 { font-size: 1.8em; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; }
+        h3 { font-size: 1.4em; }
 
         a { color: var(--link-color); text-decoration: underline; text-underline-offset: 3px; }
 
         blockquote {
             margin: 1.75rem 0;
-            padding: 1.25rem 1.75rem;
-            background-color: #f8fafc;
+            padding: 1rem 1.5rem;
+            background-color: var(--blockquote-bg);
             border-left: 4px solid var(--accent-color);
             border-radius: 0 8px 8px 0;
             font-size: 1.05rem;
-            color: #1e293b;
+            color: var(--blockquote-text);
         }
 
         blockquote p {
             margin-top: 0 !important;
-            margin-bottom: 0.75em !important;
+            margin-bottom: 0.5em !important;
             font-size: 1.05rem !important;
-            border-bottom: none !important;
-            padding-bottom: 0 !important;
+            color: var(--blockquote-text) !important;
         }
         blockquote p:last-child { margin-bottom: 0 !important; }
 
-        ul, ol { margin-top: 0.5rem; margin-bottom: 1.75rem; padding-left: 1.75rem; }
-        li { margin-bottom: 0.75rem; line-height: 1.65; }
-        li p { margin-bottom: 0.5em; }
-        li > p:last-child { margin-bottom: 0; }
+        ul, ol { margin-top: 0.5rem; margin-bottom: 1.5rem; padding-left: 1.75rem; }
+        li { margin-bottom: 0.5rem; line-height: 1.65; }
+        li p { margin-bottom: 0.25em; }
 
-        code {
+        /* Inline Code Styling */
+        :not(pre) > code {
             font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
             font-size: 0.85em;
             background-color: var(--code-bg);
-            padding: 0.25em 0.5em;
+            padding: 0.2em 0.4em;
             border-radius: 6px;
             border: 1px solid var(--border-color);
-            color: #db2777;
+            color: var(--inline-code-text);
         }
 
+        /* Fenced Code Block Styling */
         pre {
             background-color: var(--code-bg);
-            padding: 20px;
+            padding: 16px 20px;
             border-radius: 8px;
             overflow-x: auto;
             border: 1px solid var(--border-color);
-            margin: 2em 0;
+            margin: 1.5em 0;
+            line-height: 1.5;
         }
 
-        table { width: 100%; border-collapse: collapse; margin: 2.5em 0; font-size: 0.95em; }
-        th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--border-color); }
-        th { background-color: var(--code-bg); font-weight: 600; color: var(--heading-color); }
+        pre code {
+            font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+            font-size: 0.9em;
+            background-color: transparent;
+            padding: 0;
+            border-radius: 0;
+            border: none;
+            color: var(--code-text);
+            display: block;
+            white-space: pre;
+        }
+
+        /* Math Display Container & MathJax Color Support */
+        .arithmatex {
+            overflow-x: auto;
+            max-width: 100%;
+            color: var(--text-color);
+        }
+        div.arithmatex {
+            margin: 1.25em 0;
+            text-align: center;
+        }
+        /* Ensure MathJax text and SVG strokes adapt to active theme colors */
+        .arithmatex *, mjx-container, mjx-container * {
+            color: inherit !important;
+            fill: currentColor !important;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin: 2em 0; font-size: 0.95em; }
+        th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--border-color); color: var(--text-color); }
+        th { background-color: var(--table-th-bg); font-weight: 600; color: var(--heading-color); }
 
         /* App Layout Styles */
         * { box-sizing: border-box; }
@@ -121,75 +230,26 @@
             height: 100vh;
             overflow: hidden;
             font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: #0f172a;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
-
-        .navbar {
-            height: 50px;
-            background-color: #0f172a;
-            border-bottom: 1px solid #1e293b;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 18px;
-            color: #f8fafc;
-            transition: all 0.2s ease;
-        }
-
-        .navbar .title {
-            font-weight: 700;
-            font-size: 1rem;
-            color: #3b82f6;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .navbar .menu {
-            display: flex;
-            gap: 10px;
-        }
-
-        .btn {
-            background-color: #1e293b;
-            color: #cbd5e1;
-            border: 1px solid #334155;
-            padding: 6px 14px;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.15s ease-in-out;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .btn:hover { background-color: #334155; color: #ffffff; }
-
-        .btn-primary {
-            background-color: #2563eb;
-            border-color: #2563eb;
-            color: #ffffff;
-        }
-
-        .btn-primary:hover { background-color: #1d4ed8; }
 
         .app-container {
             display: flex;
-            height: calc(100vh - 50px);
+            height: 100vh;
             width: 100vw;
-            background-color: #ffffff;
-            transition: height 0.2s ease;
+            background-color: var(--bg-color);
         }
 
         .editor-panel {
             width: 50%;
             height: 100%;
-            border-right: 1px solid #e2e8f0;
+            border-right: 1px solid var(--border-color);
             display: flex;
             flex-direction: column;
-            background-color: #f8fafc;
+            background-color: var(--editor-bg);
+            transition: background-color 0.2s ease, border-color 0.2s ease;
         }
 
         #editor {
@@ -201,96 +261,108 @@
             font-family: "Cascadia Code", "Fira Code", Consolas, Monaco, monospace;
             font-size: 0.95rem;
             line-height: 1.6;
-            color: #0f172a;
-            background-color: #f8fafc;
+            color: var(--editor-text);
+            background-color: var(--editor-bg);
             resize: none;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
 
         .render-panel {
             width: 50%;
             height: 100%;
             overflow-y: auto;
-            padding: 40px 20px;
-            background-color: #ffffff;
+            padding: 40px 24px;
+            background-color: var(--render-bg);
             color: var(--text-color);
-            font-size: 1.1rem;
-            line-height: 1.75;
+            font-size: 1.05rem;
+            line-height: 1.7;
             letter-spacing: -0.01em;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
 
-        /* Reader Mode Overrides */
-        .reader-mode .editor-panel { display: none !important; }
-        .reader-mode .render-panel { width: 100% !important; padding: 60px 20px !important; }
+        /* Bottom-Right Menu Stack */
+        .floating-menu {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: flex-end;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
 
-        /* Hidden Header Mode Overrides */
-        body.navbar-hidden .navbar { display: none !important; }
-        body.navbar-hidden .app-container { height: 100vh !important; }
-        body.navbar-hidden .hamburger-btn { display: flex !important; }
+        .menu-btn {
+            background-color: var(--btn-bg);
+            color: var(--btn-text);
+            border: 1px solid var(--btn-border);
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.15s ease-in-out;
+            white-space: nowrap;
+            min-width: 140px;
+            text-align: center;
+        }
 
-        /* Little Floating Hamburger Button */
+        .menu-btn:hover {
+            background-color: var(--btn-hover-bg);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
         .hamburger-btn {
             display: none;
             position: fixed;
-            top: 10px;
-            right: 14px;
+            bottom: 20px;
+            right: 20px;
             z-index: 1000;
-            background: rgba(15, 23, 42, 0.85);
-            color: #94a3b8;
-            border: 1px solid rgba(255, 255, 255, 0.15);
+            background-color: var(--btn-bg);
+            color: var(--btn-text);
+            border: 1px solid var(--btn-border);
             border-radius: 6px;
-            width: 28px;
-            height: 28px;
+            width: 36px;
+            height: 36px;
             cursor: pointer;
             align-items: center;
             justify-content: center;
-            backdrop-filter: blur(4px);
-            transition: all 0.15s ease-in-out;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
         }
 
-        .hamburger-btn:hover {
-            background: rgba(15, 23, 42, 1);
-            color: #ffffff;
-            border-color: #3b82f6;
-            transform: scale(1.05);
-        }
+        body.menu-hidden .floating-menu { display: none !important; }
+        body.menu-hidden .hamburger-btn { display: flex !important; }
+
+        .reader-mode .editor-panel { display: none !important; }
+        .reader-mode .render-panel { width: 100% !important; padding: 60px 20px !important; }
     </style>
 </head>
 <body>
 
-    <!-- Little Floating Hamburger Menu -->
-    <button id="hamburgerBtn" class="hamburger-btn" onclick="toggleHeader(true)" title="Show Header Bar">
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <button id="hamburgerBtn" class="hamburger-btn" onclick="toggleMenu(true)" title="Show Menu">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <line x1="2" y1="4" x2="14" y2="4"/>
             <line x1="2" y1="8" x2="14" y2="8"/>
             <line x1="2" y1="12" x2="14" y2="12"/>
         </svg>
     </button>
 
-    <div class="navbar">
-        <div class="title">
-            <span>⚡ Markdown Live Studio</span>
-        </div>
-        <div class="menu">
-            <button class="btn" onclick="toggleHeader(false)" title="Hide top menu bar">
-                🙈 Hide Header
-            </button>
-            <button class="btn" id="readerBtn" onclick="toggleReaderMode()">
-                👁️ Reader View
-            </button>
-            <button class="btn btn-primary" onclick="downloadHtml()">
-                📥 Download HTML
-            </button>
-        </div>
+    <div class="floating-menu" id="floatingMenu">
+        <button class="menu-btn" onclick="toggleMenu(false)">Hide Menu</button>
+        <button class="menu-btn" id="themeBtn" onclick="cycleTheme()">Theme: White</button>
+        <button class="menu-btn" id="readerBtn" onclick="toggleReaderMode()">Reader View</button>
+        <button class="menu-btn" onclick="downloadHtml()">Download HTML</button>
+        <button class="menu-btn" onclick="downloadMd()">Download MD</button>
     </div>
 
     <div class="app-container" id="appContainer">
-        <!-- Editor Left Pane -->
         <div class="editor-panel">
             <textarea id="editor" placeholder="Type or paste Markdown here..." spellcheck="false"></textarea>
         </div>
 
-        <!-- Rendered Right Pane -->
         <div class="render-panel" id="renderPanel">
             <div class="container" id="preview"></div>
         </div>
@@ -299,142 +371,38 @@
     <script>
         marked.setOptions({
             gfm: true,
-            breaks: true
+            breaks: false
         });
 
-        function preprocessMarkdownSpacing(mdText) {
-            mdText = mdText.replace(/^\*\*([^*]+)\*\*\s*$/gm, '<p class="pseudo-heading"><strong>$1</strong></p>');
-            mdText = mdText.replace(/^(\*\*.*?\*\*)\s*\n(?!\s*\n)/gm, '$1\n\n');
+        // Theme Switcher Logic (White -> Sepia -> Light Grey -> Dark Grey)
+        const themes = ['white', 'sepia', 'light-grey', 'dark'];
+        const themeLabels = {
+            white: 'Theme: White',
+            sepia: 'Theme: Sepia',
+            'light-grey': 'Theme: Light Grey',
+            dark: 'Theme: Dark Grey'
+        };
 
-            const lines = mdText.split('\n');
-            const processed = [];
-            const listPattern = /^(\* |- |\d+\.\s)/;
-
-            for (let i = 0; i < lines.length; i++) {
-                const line = lines[i];
-                const stripped = line.trimStart();
-                const isListItem = listPattern.test(stripped);
-
-                if (isListItem && i > 0) {
-                    const prev = lines[i - 1].trim();
-                    const prevIsList = listPattern.test(prev);
-
-                    if (prev !== '' && !prevIsList) {
-                        processed.push('');
-                    }
-                }
-                processed.push(line);
+        function setTheme(theme) {
+            if (!themes.includes(theme)) theme = 'white';
+            document.documentElement.setAttribute('data-theme', theme);
+            const themeBtn = document.getElementById('themeBtn');
+            if (themeBtn) {
+                themeBtn.innerText = themeLabels[theme];
             }
-            return processed.join('\n');
+            localStorage.setItem('md_theme', theme);
         }
 
-        function fixDollarSigns(mdText) {
-            const codeStore = [];
-
-            function maskCode(match) {
-                codeStore.push(match);
-                return `___CODE_BLOCK_${codeStore.length - 1}___`;
-            }
-
-            mdText = mdText.replace(/```[\s\S]*?```/g, maskCode);
-            mdText = mdText.replace(/`[^`\n]+`/g, maskCode);
-
-            function maskMath(match) {
-                codeStore.push(match);
-                return `___MATH_BLOCK_${codeStore.length - 1}___`;
-            }
-
-            mdText = mdText.replace(/\$\$[\s\S]*?\$\$/g, maskMath);
-            mdText = mdText.replace(/\\\[[\s\S]*?\\\]/g, maskMath);
-
-            const currencyPattern = /\$(\d+(?:,\d{3})*(?:\.\d+)?(?:\s*(?:million|billion|trillion|[kM B Tb]))?)/gi;
-
-            function isLatexContent(content) {
-                content = content.trim();
-                if (!content) return false;
-                if (/\\[a-zA-Z]+/.test(content)) return true;
-                if (/[\^_{}=+<>\\~]/.test(content)) return true;
-                const words = content.split(/\s+/);
-                if (words.length > 2 && words.some(w => w.length > 3 && /^[a-zA-Z]+$/.test(w))) return false;
-                if (words.length <= 2) return true;
-                return false;
-            }
-
-            const lines = mdText.split('\n');
-            const processedLines = [];
-
-            for (let line of lines) {
-                if (!line.includes('$')) {
-                    processedLines.push(line);
-                    continue;
-                }
-
-                const dollarIndices = [];
-                for (let i = 0; i < line.length; i++) {
-                    if (line[i] === '$' && (i === 0 || line[i - 1] !== '\\')) {
-                        dollarIndices.push(i);
-                    }
-                }
-
-                if (dollarIndices.length === 0) {
-                    processedLines.push(line);
-                    continue;
-                }
-
-                const currencyMatches = [];
-                let cMatch;
-                const regexCurr = new RegExp(currencyPattern.source, 'gi');
-                while ((cMatch = regexCurr.exec(line)) !== null) {
-                    currencyMatches.push(cMatch);
-                }
-
-                if (currencyMatches.length === 0) {
-                    processedLines.push(line);
-                    continue;
-                }
-
-                const currencyDollarIndices = new Set();
-
-                for (let match of currencyMatches) {
-                    const startIdx = match.index;
-                    let isInMath = false;
-
-                    for (let endDollar of dollarIndices) {
-                        if (endDollar > startIdx) {
-                            const betweenText = line.substring(startIdx + 1, endDollar);
-                            if (isLatexContent(betweenText)) {
-                                isInMath = true;
-                                break;
-                            }
-                        }
-                    }
-
-                    if (!isInMath) {
-                        currencyDollarIndices.add(startIdx);
-                    }
-                }
-
-                let newLine = "";
-                let lastIdx = 0;
-                for (let i = 0; i < line.length; i++) {
-                    if (currencyDollarIndices.has(i)) {
-                        newLine += line.substring(lastIdx, i) + "\\$";
-                        lastIdx = i + 1;
-                    }
-                }
-                newLine += line.substring(lastIdx);
-                processedLines.push(newLine);
-            }
-
-            mdText = processedLines.join('\n');
-
-            for (let i = 0; i < codeStore.length; i++) {
-                mdText = mdText.replace(`___CODE_BLOCK_${i}___`, codeStore[i]);
-                mdText = mdText.replace(`___MATH_BLOCK_${i}___`, codeStore[i]);
-            }
-
-            return mdText;
+        function cycleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme') || 'white';
+            const currentIndex = themes.indexOf(currentTheme);
+            const nextIndex = (currentIndex + 1) % themes.length;
+            setTheme(themes[nextIndex]);
         }
+
+        // Initialize Theme from Local Storage
+        const savedTheme = localStorage.getItem('md_theme') || 'white';
+        setTheme(savedTheme);
 
         const editor = document.getElementById('editor');
         const preview = document.getElementById('preview');
@@ -449,15 +417,58 @@
         if (savedMd !== null) {
             editor.value = savedMd;
         } else {
-            editor.value = `# Welcome to Markdown Live Studio
+            editor.value = `### Simple Table
+| Item | Quantity | Price |
+| :--- | :---: | ---: |
+| Apple | 5 | $2.50 |
+| Banana | 12 | $1.80 |
 
-**Sample Heading Text**
-This hosted editor updates in real-time right inside your browser!
+### Code Block
+\`\`\`python
+def calculate_area(radius):
+    pi = 3.14159
+    return pi * (radius ** 2)
 
-### Currency & Math Support
-- Revenue reached $14 million with a $2.50 profit margin.
-- Einstein's equation: $E = mc^2$
-- Carbon footprint: $CO_2$ and $tCO_2e$
+print(calculate_area(5))
+\`\`\`
+
+---
+
+## 4. LaTeX Math Expressions
+
+### Inline Math
+* The quadratic equation formula is $x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$.
+* Pythagorean theorem: $a^2 + b^2 = c^2$.
+* Euler's identity: $e^{i\\pi} + 1 = 0$.
+
+### Block / Display Math
+
+**Summation:**
+$$
+\\sum_{n=1}^{\\infty} \\frac{1}{n^2} = \\frac{\\pi^2}{6}
+$$
+
+**Integral:**
+$$
+\\int_{0}^{\\pi} \\sin(x) \\, dx = 2
+$$
+
+**Multi-line Equation:**
+$$
+\\begin{aligned}
+(x + y)^2 &= (x + y)(x + y) \\\\
+&= x^2 + xy + yx + y^2 \\\\
+&= x^2 + 2xy + y^2
+\\end{aligned}
+$$
+
+**Matrix:**
+$$
+\\begin{pmatrix}
+1 & 2 \\\\
+3 & 4
+\\end{pmatrix}
+$$
 `;
         }
 
@@ -479,13 +490,71 @@ This hosted editor updates in real-time right inside your browser!
         });
 
         function renderMarkdown() {
-            let text = editor.value;
-            text = preprocessMarkdownSpacing(text);
-            text = fixDollarSigns(text);
+            let mdText = editor.value;
 
-            const html = marked.parse(text);
+            const codeBlocks = [];
+            const displayMathBlocks = [];
+            const inlineMathBlocks = [];
+
+            // 1. Extract Code Blocks FIRST so preprocessing and math logic don't touch code
+            mdText = mdText.replace(/```[\s\S]*?```/g, match => {
+                codeBlocks.push(match);
+                return `CODEBLOCKTOKEN${codeBlocks.length - 1}`;
+            });
+            mdText = mdText.replace(/`[^`\n]+`/g, match => {
+                codeBlocks.push(match);
+                return `CODEBLOCKTOKEN${codeBlocks.length - 1}`;
+            });
+
+            // 2. Escape Currency Dollars ($14, $2.50, $10M) to avoid matching as inline math
+            const currencyRegex = /\$(\d+(?:,\d{3})*(?:\.\d+)?(?:\s*(?:million|billion|trillion|[kM B Tb]))?)/gi;
+            mdText = mdText.replace(currencyRegex, (match, val) => `&#36;${val}`);
+
+            // 3. Extract Display Math $$...$$ and \[...\]
+            mdText = mdText.replace(/\$\$([\s\S]*?)\$\$/g, (match, math) => {
+                displayMathBlocks.push(math.trim());
+                return `MATHDISPLAYTOKEN${displayMathBlocks.length - 1}`;
+            });
+            mdText = mdText.replace(/\\\[([\s\S]*?)\\\]/g, (match, math) => {
+                displayMathBlocks.push(math.trim());
+                return `MATHDISPLAYTOKEN${displayMathBlocks.length - 1}`;
+            });
+
+            // 4. Extract Inline Math $...$ and \(...\)
+            mdText = mdText.replace(/(^|[^\\])\$([^\$\n]+?)\$/g, (match, prefix, math) => {
+                inlineMathBlocks.push(math.trim());
+                return `${prefix}MATHINLINETOKEN${inlineMathBlocks.length - 1}`;
+            });
+            mdText = mdText.replace(/\\\(([\s\S]*?)\\\)/g, (match, math) => {
+                inlineMathBlocks.push(math.trim());
+                return `MATHINLINETOKEN${inlineMathBlocks.length - 1}`;
+            });
+
+            // 5. Restore Code Blocks before marked parsing
+            mdText = mdText.replace(/CODEBLOCKTOKEN(\d+)/g, (match, index) => {
+                return codeBlocks[parseInt(index, 10)];
+            });
+
+            // 6. Parse Markdown to HTML
+            let html = marked.parse(mdText);
+
+            // 7. Restore Display Math as clean Arithmatex blocks
+            html = html.replace(/<p>\s*MATHDISPLAYTOKEN(\d+)\s*<\/p>/g, (match, index) => {
+                const math = displayMathBlocks[parseInt(index, 10)];
+                return `<div class="arithmatex">\\[${math}\\]</div>`;
+            });
+            html = html.replace(/MATHDISPLAYTOKEN(\d+)/g, (match, index) => {
+                const math = displayMathBlocks[parseInt(index, 10)];
+                return `<div class="arithmatex">\\[${math}\\]</div>`;
+            });
+
+            // 8. Restore Inline Math as clean Arithmatex spans
+            html = html.replace(/MATHINLINETOKEN(\d+)/g, (match, index) => {
+                const math = inlineMathBlocks[parseInt(index, 10)];
+                return `<span class="arithmatex">\\(${math}\\)</span>`;
+            });
+
             preview.innerHTML = html;
-
             typesetMath();
         }
 
@@ -512,50 +581,42 @@ This hosted editor updates in real-time right inside your browser!
             }
         }
 
-        // Toggle Reader Mode
         function toggleReaderMode() {
             const isReader = appContainer.classList.toggle('reader-mode');
-            readerBtn.innerHTML = isReader ? '✏️ Split View' : '👁️ Reader View';
-            if (isReader) {
-                readerBtn.classList.add('btn-primary');
-            } else {
-                readerBtn.classList.remove('btn-primary');
-            }
+            readerBtn.innerHTML = isReader ? 'Split View' : 'Reader View';
         }
 
-        // Toggle Header Visibility
-        function toggleHeader(show) {
+        function toggleMenu(show) {
             if (show) {
-                document.body.classList.remove('navbar-hidden');
+                document.body.classList.remove('menu-hidden');
             } else {
-                document.body.classList.add('navbar-hidden');
+                document.body.classList.add('menu-hidden');
             }
         }
 
-        // Download HTML File
         function downloadHtml() {
+            const activeTheme = document.documentElement.getAttribute('data-theme') || 'white';
             const documentCss = document.querySelector('style').innerHTML;
             const bodyHtml = preview.innerHTML;
 
             const fullHtml = `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="${activeTheme}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chapter Document</title>
+    <title>Converted Document</title>
     <style>${documentCss}</style>
     <script>
     window.MathJax = {
       tex: {
-        inlineMath: [['$', '$'], ['\\\\(', '\\\\)']],
-        displayMath: [['$$', '$$'], ['\\\\[', \\\\]']],
+        inlineMath: [['\\\\(', '\\\\)']],
+        displayMath: [['\\\\[', \\\\]']],
         processEscapes: true,
         processEnvironments: true
       },
       options: {
         ignoreHtmlClass: 'tex2jax_ignore',
-        processHtmlClass: 'arithmatex',
-        renderActions: { addMenu: [] }
+        processHtmlClass: 'arithmatex'
       }
     };
     <\/script>
@@ -579,7 +640,19 @@ This hosted editor updates in real-time right inside your browser!
             URL.revokeObjectURL(url);
         }
 
-        // Initial Render
+        function downloadMd() {
+            const mdContent = editor.value;
+            const blob = new Blob([mdContent], { type: 'text/markdown;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'document.md';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
         renderMarkdown();
     </script>
 </body>
