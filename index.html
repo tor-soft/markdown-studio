@@ -369,10 +369,18 @@
     </div>
 
     <script>
-        marked.setOptions({
+        // Enable GitHub Flavored Markdown and soft line breaks as <br>
+        const markedOptions = {
             gfm: true,
-            breaks: false
-        });
+            breaks: true
+        };
+
+        if (typeof marked.use === 'function') {
+            marked.use(markedOptions);
+        }
+        if (typeof marked.setOptions === 'function') {
+            marked.setOptions(markedOptions);
+        }
 
         // Theme Switcher Logic (White -> Sepia -> Light Grey -> Dark Grey)
         const themes = ['white', 'sepia', 'light-grey', 'dark'];
@@ -543,13 +551,14 @@ $$
             mdText = mdText.replace(currencyRegex, (match, val) => `&#36;${val}`);
 
             // 3. Extract Display Math $$...$$ and \[...\]
+            // Surrounded with empty lines to ensure isolation from adjacent paragraph breaks
             mdText = mdText.replace(/\$\$([\s\S]*?)\$\$/g, (match, math) => {
                 displayMathBlocks.push(math.trim());
-                return `MATHDISPLAYTOKEN${displayMathBlocks.length - 1}`;
+                return `\n\nMATHDISPLAYTOKEN${displayMathBlocks.length - 1}\n\n`;
             });
             mdText = mdText.replace(/\\\[([\s\S]*?)\\\]/g, (match, math) => {
                 displayMathBlocks.push(math.trim());
-                return `MATHDISPLAYTOKEN${displayMathBlocks.length - 1}`;
+                return `\n\nMATHDISPLAYTOKEN${displayMathBlocks.length - 1}\n\n`;
             });
 
             // 4. Extract Inline Math $...$ and \(...\)
